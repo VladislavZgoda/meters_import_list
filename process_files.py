@@ -1,5 +1,5 @@
 import re
-from typing import TypedDict
+from typing import TypedDict, cast
 
 import polars as pl
 
@@ -72,9 +72,11 @@ def process_files(sims_file: str, meters_file: str) -> list[ImportData]:
         .to_dicts()
     )
 
-    sorted_data: list[ImportData] = sorted(
-        data, key=lambda x: (extract_number(x["tp_number"]), x["consumer_code"] or "")
+    sorted_data = sorted(
+        cast(list[ImportData], data),
+        key=lambda x: (extract_number(x["tp_number"]), x["consumer_code"] or ""),
     )
+
     return sorted_data
 
 
@@ -109,4 +111,8 @@ def add_house_prefix(address: str) -> str:
 
 def extract_number(tp_number: str) -> int:
     match = re.search(r"\d+", tp_number)
+
+    if match is None:
+        raise ValueError(f"Нет номера ТП: {tp_number!r}")
+
     return int(match.group())
